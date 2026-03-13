@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Empório Vida Saudável</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'display': ['Playfair Display', 'serif'],
+            'body': ['Nunito', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    .app-wrapper { min-height: 100%; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full font-body">
+  <!-- Contact Modal -->
+  <div id="contact-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+   <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 animate-in fade-in zoom-in-95 duration-300" style="animation: slideUp 0.3s ease-out;">
+    <div class="text-center">
+     <div class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center" id="modal-icon-bg">
+      <i id="modal-icon" data-lucide="copy" class="w-8 h-8"></i>
+     </div>
+     <h2 class="text-2xl font-display font-bold mb-2" id="modal-title">Copiar Contato</h2>
+     <p class="opacity-70 mb-6" id="modal-description">Clique para copiar</p>
+     <div class="bg-gray-100 rounded-2xl p-6 mb-6 break-all">
+      <p id="modal-content" class="font-mono font-semibold text-lg">Conteúdo</p>
+     </div><button id="modal-copy-btn" class="w-full py-4 rounded-full font-semibold text-lg text-white mb-3 transition-all hover:scale-105 flex items-center justify-center gap-2"> <i data-lucide="copy" class="w-5 h-5"></i> <span>Copiar</span> </button> <button onclick="closeContactModal()" class="w-full py-3 rounded-full font-semibold opacity-70 hover:opacity-100 transition-opacity"> Fechar </button>
+    </div>
+   </div>
+   <style>
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </div><!-- QR Code Modal -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+   <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 animate-in fade-in zoom-in-95 duration-300" style="animation: slideUp 0.3s ease-out;">
+    <div class="text-center">
+     <h2 class="text-2xl font-display font-bold mb-2">Conectar via WhatsApp</h2>
+     <p class="opacity-70 mb-6">Escaneie com a câmera do seu celular</p>
+     <div class="bg-gray-100 rounded-2xl p-6 mb-6 flex items-center justify-center" id="qr-container" style="min-height: 280px;">
+      <!-- QR Code será gerado aqui -->
+     </div><a id="qr-direct-link" href="#" target="_blank" class="w-full py-4 rounded-full font-semibold text-lg text-white mb-3 transition-all hover:scale-105 flex items-center justify-center gap-2" style="background:#25D366; text-decoration:none;">
+       <svg class="w-5 h-5" viewbox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" /></svg>
+       Abrir no WhatsApp
+     </a>
+     <button onclick="closeQRModal()" class="w-full py-3 rounded-full font-semibold opacity-70 hover:opacity-100 transition-opacity"> Fechar </button>
+    </div>
+   </div>
+  </div>
+  <div class="app-wrapper w-full overflow-auto" id="app-wrapper"><!-- Header -->
+   <header class="py-6 px-4 md:px-8" id="header">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+     <div class="flex items-center gap-3"><!-- Logo placeholder -->
+      <div class="w-14 h-14 rounded-full flex items-center justify-center" id="logo-container">
+       <svg viewbox="0 0 56 56" class="w-14 h-14"><circle cx="28" cy="28" r="26" fill="currentColor" class="text-green-600" id="logo-circle" /> <path d="M28 12c-2 0-4 8-4 16s2 16 4 16 4-8 4-16-2-16-4-16z" fill="white" opacity="0.9" /> <path d="M18 22c6-2 14 2 20 6-6 2-14-2-20-6z" fill="white" opacity="0.7" /> <path d="M18 34c6 2 14-2 20-6-6-2-14 2-20 6z" fill="white" opacity="0.7" />
+       </svg>
+      </div>
+      <div>
+       <h1 class="text-2xl md:text-3xl font-display font-bold" id="store-name">Empório Vida Saudável</h1>
+       <p class="text-sm opacity-80" id="store-slogan">Produtos naturais para uma vida melhor</p>
+      </div>
+     </div>
+     <nav class="flex items-center gap-6"><a href="#produtos" class="font-medium hover:opacity-70 transition-opacity">Produtos</a> <a href="#contato" class="font-medium hover:opacity-70 transition-opacity">Contato</a>
+     </nav>
+    </div>
+   </header><!-- Hero Section -->
+   <section class="py-12 px-4 md:px-8" id="hero-section">
+    <div class="max-w-6xl mx-auto text-center">
+     <h2 class="text-3xl md:text-5xl font-display font-bold mb-4" id="hero-title">Natureza em cada produto</h2>
+     <p class="text-lg md:text-xl opacity-80 max-w-2xl mx-auto mb-8" id="hero-subtitle">Descubra nossa seleção especial de produtos naturais, orgânicos e integrais para cuidar da sua saúde e bem-estar.</p><button onclick="openContactModal('whatsapp', 'Fale Conosco no WhatsApp', '5598988291751', 'whatsapp')" class="inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all text-white" id="whatsapp-hero-btn">
+      <svg class="w-6 h-6" viewbox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+      </svg> Fale Conosco no WhatsApp </button>
+    </div>
+   </section><!-- Products Section -->
+   <section id="produtos" class="py-16 px-4 md:px-8">
+    <div class="max-w-6xl mx-auto">
+     <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-display font-bold mb-3">Nossos Produtos</h2>
+      <p class="opacity-70">Selecionados com carinho para você</p>
+     </div>
+     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="products-grid"><!-- Products will be rendered here -->
+     </div>
+    </div>
+   </section><!-- About Section -->
+   <section class="py-16 px-4 md:px-8" id="about-section">
+    <div class="max-w-6xl mx-auto">
+     <div class="grid md:grid-cols-3 gap-8 text-center">
+      <div class="p-6">
+       <div class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center" id="feature-icon-1"><i data-lucide="leaf" class="w-8 h-8"></i>
+       </div>
+       <h3 class="font-display font-bold text-xl mb-2">100% Natural</h3>
+       <p class="opacity-70">Produtos sem conservantes artificiais ou aditivos químicos</p>
+      </div>
+      <div class="p-6">
+       <div class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center" id="feature-icon-2"><i data-lucide="heart" class="w-8 h-8"></i>
+       </div>
+       <h3 class="font-display font-bold text-xl mb-2">Qualidade Premium</h3>
+       <p class="opacity-70">Selecionamos apenas os melhores fornecedores</p>
+      </div>
+      <div class="p-6">
+       <div class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center" id="feature-icon-3"><i data-lucide="truck" class="w-8 h-8"></i>
+       </div>
+       <h3 class="font-display font-bold text-xl mb-2">Entrega Rápida</h3>
+       <p class="opacity-70">Receba seus produtos no conforto da sua casa. Entrega na cidade com taxa reduzida</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- Footer -->
+   <footer id="contato" class="py-12 px-4 md:px-8">
+    <div class="max-w-6xl mx-auto">
+     <div class="grid md:grid-cols-3 gap-8 mb-8">
+      <div>
+       <h3 class="font-display font-bold text-xl mb-4">Empório Vida Saudável</h3>
+       <p class="opacity-80">Sua loja de produtos naturais, orgânicos e integrais.</p>
+      </div>
+      <div>
+       <h3 class="font-display font-bold text-xl mb-4">Contato</h3>
+       <div class="space-y-3 opacity-80">
+        <button onclick="openContactModal('address', 'Endereço', document.getElementById('footer-address').textContent, 'address')" class="w-full text-left flex items-start gap-3 p-2 rounded-lg hover:bg-white/10 transition-colors"> <i data-lucide="map-pin" class="w-5 h-5 flex-shrink-0 mt-0.5"></i> <span id="footer-address">Rua Professor Tito Soares S/N, Centro de São Bento MA</span> </button> <button onclick="openContactModal('phone', 'Telefone', document.getElementById('footer-phone').textContent, 'phone')" class="w-full text-left flex items-center gap-3 p-2 rounded-lg hover:bg-white/10 transition-colors"> <i data-lucide="phone" class="w-5 h-5 flex-shrink-0"></i> <span id="footer-phone">(98) 988291751</span> </button>
+       </div>
+      </div>
+      <div>
+       <h3 class="font-display font-bold text-xl mb-4">Contato Rápido</h3>
+       <div class="flex gap-4">
+        <button onclick="openContactModal('whatsapp', 'WhatsApp', document.getElementById('footer-phone').textContent, 'whatsapp')" id="social-whatsapp" class="w-12 h-12 rounded-full flex items-center justify-center transition-transform hover:scale-110">
+         <svg class="w-6 h-6" viewbox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+         </svg></button>
+       </div>
+      </div>
+     </div>
+     <div class="border-t border-current opacity-20 pt-8 text-center">
+      <p class="opacity-60">© 2024 Empório Vida Saudável. Todos os direitos reservados.</p>
+     </div>
+    </div>
+   </footer><!-- Floating WhatsApp Button --> <button onclick="openContactModal('whatsapp', 'WhatsApp', document.getElementById('footer-phone').textContent, 'whatsapp')" id="whatsapp-float" class="fixed bottom-6 right-6 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center z-50 animate-bounce hover:animate-none hover:scale-110 transition-transform text-white">
+    <svg class="w-8 h-8" viewbox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+    </svg></button>
+  </div>
+  <script>
+    const categoryIllustrations = {
+      'Oleaginosas': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="cashew"><stop offset="0%" style="stop-color:#C8956F;stop-opacity:1" /><stop offset="100%" style="stop-color:#8B6F47;stop-opacity:1" /></radialGradient></defs><path d="M30 40 Q25 35 28 25 Q32 30 35 28 Q38 35 35 45 Q32 48 30 40" fill="url(#cashew)" stroke="#6B5436" stroke-width="0.5"/><path d="M55 50 Q50 44 54 32 Q58 40 61 37 Q65 45 60 58 Q57 60 55 50" fill="url(#cashew)" stroke="#6B5436" stroke-width="0.5"/><ellipse cx="70" cy="55" rx="12" ry="16" fill="url(#cashew)" stroke="#6B5436" stroke-width="0.5"/></svg>',
+      'Temperos': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="spice"><stop offset="0%" style="stop-color:#C97C3A;stop-opacity:1" /><stop offset="100%" style="stop-color:#8B3A2B;stop-opacity:1" /></radialGradient></defs><circle cx="35" cy="40" r="10" fill="url(#spice)"/><circle cx="55" cy="38" r="9" fill="url(#spice)"/><circle cx="45" cy="60" r="11" fill="url(#spice)"/><circle cx="70" cy="55" r="8" fill="url(#spice)"/><circle cx="25" cy="65" r="7" fill="url(#spice)"/></svg>',
+'Chás': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tea-cup"><stop offset="0%" style="stop-color:#F5E6D3;stop-opacity:1" /><stop offset="100%" style="stop-color:#E5D4B8;stop-opacity:1" /></linearGradient></defs><path d="M28 75 L32 35 Q50 28 68 35 L72 75 Q50 82 28 75" fill="url(#tea-cup)" stroke="#8B6F47" stroke-width="1.5"/><path d="M35 50 Q50 45 65 50" stroke="#6B8E23" stroke-width="2" fill="none" opacity="0.7"/><circle cx="50" cy="32" r="5" fill="#6B8E23" opacity="0.6"/></svg>',
+'Farinhas': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="flour-texture" x="0" y="0" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#D4A574" opacity="0.4"/></pattern></defs><path d="M25 50 L32 28 L50 22 L68 28 L75 50 L68 72 L32 72 Z" fill="#F5E6D3" stroke="#C9956A" stroke-width="1"/><rect x="20" y="20" width="60" height="60" fill="url(#flour-texture)"/></svg>',
+'Grãos': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="grain"><stop offset="0%" style="stop-color:#D4A574;stop-opacity:1" /><stop offset="100%" style="stop-color:#A4844A;stop-opacity:1" /></radialGradient></defs><ellipse cx="28" cy="35" rx="9" ry="13" fill="url(#grain)"/><ellipse cx="50" cy="28" rx="10" ry="15" fill="url(#grain)"/><ellipse cx="72" cy="35" rx="9" ry="13" fill="url(#grain)"/><ellipse cx="22" cy="58" rx="9" ry="13" fill="url(#grain)"/><ellipse cx="50" cy="62" rx="10" ry="14" fill="url(#grain)"/><ellipse cx="78" cy="58" rx="9" ry="13" fill="url(#grain)"/></svg>',
+'Sementes': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="seed"><stop offset="0%" style="stop-color:#8B6F47;stop-opacity:1" /><stop offset="100%" style="stop-color:#5A4A3A;stop-opacity:1" /></radialGradient></defs><ellipse cx="28" cy="38" rx="7" ry="11" fill="url(#seed)" transform="rotate(-30 28 38)"/><ellipse cx="50" cy="28" rx="7" ry="11" fill="url(#seed)" transform="rotate(20 50 28)"/><ellipse cx="72" cy="38" rx="7" ry="11" fill="url(#seed)" transform="rotate(35 72 38)"/><ellipse cx="30" cy="68" rx="7" ry="11" fill="url(#seed)" transform="rotate(-50 30 68)"/><ellipse cx="70" cy="68" rx="7" ry="11" fill="url(#seed)" transform="rotate(50 70 68)"/></svg>',
+'Superfoods': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="superfood"><stop offset="0%" style="stop-color:#8B6F47;stop-opacity:1" /><stop offset="100%" style="stop-color:#5A3A23;stop-opacity:1" /></radialGradient></defs><circle cx="40" cy="40" r="8" fill="url(#superfood)"/><circle cx="60" cy="38" r="9" fill="url(#superfood)"/><circle cx="32" cy="62" r="7" fill="url(#superfood)"/><circle cx="68" cy="60" r="8" fill="url(#superfood)"/><circle cx="50" cy="25" r="6" fill="url(#superfood)"/></svg>',
+'Cereais': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cereal"><stop offset="0%" style="stop-color:#F5E6D3;stop-opacity:1" /><stop offset="100%" style="stop-color:#E5C4A8;stop-opacity:1" /></linearGradient></defs><rect x="24" y="35" width="52" height="38" rx="3" fill="url(#cereal)" stroke="#C9956A" stroke-width="1"/><circle cx="30" cy="42" r="4" fill="#D4A574"/><circle cx="42" cy="38" r="4" fill="#C9956A"/><circle cx="56" cy="40" r="4" fill="#D4A574"/><circle cx="70" cy="42" r="4" fill="#C9956A"/><circle cx="35" cy="58" r="4" fill="#C9956A"/><circle cx="50" cy="62" r="4" fill="#D4A574"/><circle cx="65" cy="58" r="4" fill="#C9956A"/></svg>',
+'Bebidas': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="drink"><stop offset="0%" style="stop-color:#E8D5C4;stop-opacity:1" /><stop offset="100%" style="stop-color:#D4A574;stop-opacity:1" /></linearGradient></defs><path d="M32 75 L36 32 Q50 26 64 32 L68 75 Z" fill="url(#drink)" stroke="#8B6F47" stroke-width="1.5"/><rect x="32" y="25" width="36" height="7" fill="#8B6F47" rx="2"/><path d="M40 55 Q50 52 60 55" stroke="#6B5436" stroke-width="1.5" fill="none" opacity="0.5"/></svg>',
+'Mel': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="honey"><stop offset="0%" style="stop-color:#FFD700;stop-opacity:1" /><stop offset="100%" style="stop-color:#FFA500;stop-opacity:1" /></linearGradient></defs><path d="M32 76 L35 32 Q50 24 65 32 L68 76 Z" fill="url(#honey)" stroke="#B8860B" stroke-width="1.5"/><circle cx="45" cy="50" r="6" fill="#FFB81C" opacity="0.6"/><circle cx="58" cy="55" r="5" fill="#FFB81C" opacity="0.6"/></svg>',
+'Snacks': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="snack"><stop offset="0%" style="stop-color:#E8C67A;stop-opacity:1" /><stop offset="100%" style="stop-color:#C9956A;stop-opacity:1" /></radialGradient></defs><path d="M20 48 Q25 30 38 25 Q50 22 62 25 Q75 30 80 48 Q75 70 50 75 Q25 70 20 48" fill="url(#snack)" stroke="#8B6F47" stroke-width="1"/></svg>',
+'Veganos': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vegan"><stop offset="0%" style="stop-color:#7A9E3D;stop-opacity:1" /><stop offset="100%" style="stop-color:#5A7D1F;stop-opacity:1" /></linearGradient></defs><path d="M50 22 L68 42 L68 72 Q50 78 32 72 L32 42 Z" fill="url(#vegan)" stroke="#4A6D1F" stroke-width="1"/><path d="M50 22 L60 38 L50 30 L40 38 Z" fill="#6B8E23" opacity="0.8"/></svg>',
+'Suplementos': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="supp1"><stop offset="0%" style="stop-color:#FF6B6B;stop-opacity:1" /><stop offset="100%" style="stop-color:#FF4757;stop-opacity:1" /></linearGradient><linearGradient id="supp2"><stop offset="0%" style="stop-color:#4ECDC4;stop-opacity:1" /><stop offset="100%" style="stop-color:#2BA89F;stop-opacity:1" /></linearGradient></defs><rect x="28" y="32" width="17" height="28" rx="2" fill="url(#supp1)" stroke="#C9395C" stroke-width="1"/><rect x="55" y="32" width="17" height="28" rx="2" fill="url(#supp2)" stroke="#1B9B8F" stroke-width="1"/></svg>',
+'Frutas Secas': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="dry-fruit"><stop offset="0%" style="stop-color:#C93A3A;stop-opacity:1" /><stop offset="100%" style="stop-color:#8B2A2A;stop-opacity:1" /></radialGradient></defs><circle cx="30" cy="40" r="9" fill="url(#dry-fruit)"/><circle cx="50" cy="32" r="10" fill="url(#dry-fruit)"/><circle cx="70" cy="40" r="9" fill="url(#dry-fruit)"/><circle cx="35" cy="62" r="8" fill="url(#dry-fruit)"/><circle cx="65" cy="62" r="8" fill="url(#dry-fruit)"/></svg>',
+      'Adoçantes': '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sweetener"><stop offset="0%" style="stop-color:#F5E6D3;stop-opacity:1" /><stop offset="100%" style="stop-color:#E5C4A8;stop-opacity:1" /></linearGradient></defs><rect x="28" y="30" width="44" height="50" rx="4" fill="url(#sweetener)" stroke="#C9956A" stroke-width="1.5"/><circle cx="35" cy="42" r="3" fill="#D4A574" opacity="0.6"/><circle cx="50" cy="38" r="3" fill="#C9956A" opacity="0.6"/><circle cx="65" cy="42" r="3" fill="#D4A574" opacity="0.6"/><circle cx="40" cy="60" r="3" fill="#C9956A" opacity="0.6"/><circle cx="60" cy="60" r="3" fill="#D4A574" opacity="0.6"/></svg>'
+    };
+
+    const products = [
+      { id: 1, name: 'CASTANHA CAJU W1 CASEIRA', price: 13.00, unit: '100G', category: 'Oleaginosas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/10/19658.0001_2.jpg?resize=600%2C600&ssl=1' },
+      { id: 2, name: 'CASTANHA DO PARA INTEIRA', price: 20.00, unit: '100G', category: 'Oleaginosas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/04/CASTANHA-DO-PARA-MEDIA.png?resize=600%2C600&ssl=1' },
+      { id: 3, name: 'CHIMICHURI COM LEMON PEPPER', price: 7.00, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/06/CHIMICHURRI-SEM-PIMENTA.jpg?w=600&ssl=1' },
+      { id: 4, name: 'COLOR ANDINA - STEVIA 20G', price: 60.00, unit: 'UN', category: 'Adoçantes', image: 'https://cdn.awsli.com.br/2500x2500/223/223578/produto/203525268/adocante-stevia-colorandina-20g-fjycnr.jpg' },
+      { id: 5, name: 'COLORAU', price: 2.50, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/04/COLORAU-PARAIBA.jpg?resize=600%2C600&ssl=1' },
+      { id: 6, name: 'CURCUMA (ACAFRAO) PREMIUM', price: 4.00, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/11/ACAFRAO-CURCUMA-COMERCIAL-1.jpeg?resize=600%2C600&ssl=1' },
+      { id: 7, name: 'ESPINHEIRA SANTA (CHA)', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/08/ESPINHEIRA-SANTA-P-CHA-1.jpg?w=680&ssl=1' },
+      { id: 8, name: 'FARINHA DE AVEIA', price: 2.00, unit: '100G', category: 'Farinhas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2020/11/FARINHA-DE-AVEIA.jpg?w=480&ssl=1' },
+      { id: 9, name: 'FARINHA DE LINHACA DOURADA', price: 4.50, unit: '100G', category: 'Farinhas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/09/FARINHA-DE-LINHACA-DOURADA-1.jpg?resize=768%2C768&ssl=1' },
+      { id: 10, name: 'FARINHA DE MARACUJA', price: 5.00, unit: '100G', category: 'Farinhas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/10/FARINHA-DE-MARACUJA.jpg?w=480&ssl=1' },
+      { id: 11, name: 'FARINHA DE MAÇÃ (FIBRA)', price: 10.00, unit: '100G', category: 'Farinhas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/10/FARINHA-DE-MACA.jpeg?resize=400%2C400&ssl=1' },
+      { id: 12, name: 'FARINHA DE UVA', price: 7.00, unit: '100G', category: 'Farinhas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/07/FARINHA-DE-UVA-1.png?zoom=2&resize=300%2C300&ssl=1' },
+      { id: 13, name: 'GENGIBRE PO 100% PREMIUM', price: 7.00, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/05/GENGIBRE-EM-PO-PREMIUM.jpg?resize=600%2C600&ssl=1' },
+      { id: 14, name: 'GRANOLA TRADICIONAL (COM ACUÇAR)', price: 4.00, unit: '100G', category: 'Cereais', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/10/GRANOLA-COM-ACUCAR-1.jpg?resize=700%2C700&ssl=1' },
+      { id: 15, name: 'GRANOLA TROPICAL 0% ACUCAR', price: 4.00, unit: '100G', category: 'Cereais', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/05/GRANOLA-SEM-ACUCAR.jpg?resize=600%2C600&ssl=1' },
+      { id: 16, name: 'GRAO DE BICO ARG 8 MM', price: 3.00, unit: '100G', category: 'Grãos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/05/GRAO-DE-BICO-8-MM.jpeg?w=600&ssl=1' },
+      { id: 17, name: 'HIBISCO FLOR (CHA)', price: 7.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/09/HIBISCO-EM-FLOR-P-CHA-2-1.jpg?resize=768%2C768&ssl=1' },
+      { id: 18, name: 'LEMON PEPPER', price: 6.50, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/05/LEMON-PEPPER.jpg?w=600&ssl=1' },
+      { id: 19, name: 'LENTILHA CANADENSE', price: 6.00, unit: '100G', category: 'Grãos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/05/LENTILHA-CANADENSE.jpg?resize=600%2C600&ssl=1' },
+      { id: 20, name: 'SEMENTE DE LINHACA DOURADA', price: 4.50, unit: '100G', category: 'Sementes', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2020/10/a50c26_a13fcf0754f24cdc9298e953fb7d01bemv2-1.jpg?w=600&ssl=1' },
+      { id: 21, name: 'LOURO TURCO', price: 3.00, unit: 'PACOTE', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/05/LOURO-EM-FOLHAS.jpg?resize=600%2C600&ssl=1' },
+      { id: 22, name: 'MARAPUAMA EM PO (100% PURO)', price: 5.00, unit: '100G', category: 'Superfoods', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2025/09/MARAPUAMA-EM-PO.jpg?zoom=2&resize=300%2C300&ssl=1' },
+      { id: 23, name: 'CHA CARQUEJA AMARGA', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/08/CARQUEJA-AMARGA-CHA-1.jpg?resize=300%2C300&ssl=1' },
+      { id: 24, name: 'PEPITA BULGARA DE GIRASSOL', price: 6.00, unit: '100G', category: 'Sementes', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/10/PEPITA-DE-GIRASSOL-TORRADA-E-SALGADA.jpg?resize=400%2C400&ssl=1' },
+      { id: 25, name: 'PSYLLIUM', price: 7.00, unit: '100G', category: 'Superfoods', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2025/09/PSYLLIUM-EM-FLOCOS.jpg?zoom=2&resize=300%2C300&ssl=1' },
+      { id: 26, name: 'QUINOA EM GRAOS BRANCA', price: 6.00, unit: '100G', category: 'Grãos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/09/QUINOA-BRANCA-EM-FLOCOS-1.png?w=550&ssl=1' },
+      { id: 27, name: 'SAL ROSA DO HIMALAIA FINO', price: 1.00, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/05/SAL-ROSA-DO-HIMALAIA-FINO.jpg?resize=600%2C600&ssl=1' },
+      { id: 28, name: 'SEMENTE DE ABOBORA', price: 9.00, unit: '100G', category: 'Sementes', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/07/SEMENTE-DE-ABOBORA-S-CASCA-TORRADA-SEM-SAL.jpg?resize=600%2C600&ssl=1' },
+      { id: 29, name: 'TEMPERO ANA MARIA TRADICIONAL', price: 6.50, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/06/TEMPERO-ANA-MARIA-1.jpg?resize=700%2C700&ssl=1' },
+      { id: 30, name: 'TEMPERO DO EDU TRADICIONAL', price: 6.50, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/05/TEMPERO-DO-EDU.jpg?resize=600%2C600&ssl=1' },
+      { id: 31, name: 'TEMPERO PEGA ESPOSA', price: 6.50, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/05/358855.webp?w=256&ssl=1' },
+      { id: 32, name: 'TEMPERO TEMPERA TUDO', price: 6.50, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2025/09/TEMPERO-TEMPERA-TUDO-1.jpg?resize=768%2C768&ssl=1' },
+      { id: 33, name: 'UVA PASSA PRETA', price: 6.00, unit: '100G', category: 'Frutas Secas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/11/UVA-PASSA-PRETA.png?zoom=2&resize=300%2C300&ssl=1' },
+      { id: 34, name: 'UXI AMARELO (CHA)', price: 6.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/08/UXI-AMARELO-RASURADO-P-CHA-1.jpg?w=542&ssl=1' },
+      { id: 35, name: 'CATUABA EM PÓ', price: 5.00, unit: '100G', category: 'Superfoods', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/01/CATUABA-EM-PO.jpg?w=500&ssl=1' },
+      { id: 36, name: 'CHA PICAO PRETO', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2025/06/PICAO-PRETO-1.jpg?resize=768%2C768&ssl=1' },
+      { id: 37, name: 'CAFE DE MILHO', price: 12.00, unit: 'UNIDADE', category: 'Bebidas', image: 'https://m.media-amazon.com/images/I/61X7ouapJEL.__AC_SX300_SY300_QL70_ML2_.jpg' },
+      { id: 38, name: 'CHA QUEBRA PEDRA', price: 7.50, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2025/01/QUEBRA-PEDRA-1.jpg?w=675&ssl=1' },
+      { id: 39, name: 'GENGIBRE LASCAS', price: 5.00, unit: 'PACOTE', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/08/GENGIBRE-RAIZ-DESIDRATADO.jpeg?resize=300%2C300&ssl=1' },
+      { id: 40, name: 'MEL DE ABELHA', price: 25.00, unit: 'UNIDADE', category: 'Mel', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/08/MEL-PURO-1.jpg?w=500&ssl=1' },
+      { id: 41, name: 'ALMODEGAS VEG SUG', price: 35.00, unit: 'LATA', category: 'Veganos', image: 'https://superbom.com.br/wp-content/uploads/2020/09/almondega-vegetal-300x300.jpg' },
+      { id: 42, name: 'SALSICHA VEGETAL', price: 28.00, unit: 'LATA', category: 'Veganos', image: 'https://superbom.com.br/wp-content/uploads/2020/09/salsicha-vegetariana-300x300.jpg' },
+      { id: 43, name: 'CAFE CEVADA', price: 12.00, unit: 'UNIDADE', category: 'Bebidas', image: 'https://a-static.mlcdn.com.br/800x560/cafe-cevada-torrada-e-moida-500g-superbom/atacadaocerealista/10908/8206af249e987743c5cbec504cf2372e.jpeg' },
+      { id: 44, name: 'MIX DE FRUTAS VERMELHAS', price: 20.00, unit: '100G', category: 'Frutas Secas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2025/05/Design-sem-nome-14-1.jpg?w=1080&ssl=1' },
+      { id: 45, name: 'CLORETO DE MAGNESIO P.A 90 CAPS', price: 50.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://cdn.awsli.com.br/800x800/2779/2779116/produto/219453122/cloreto-de-magnesio-p-a-60-capsulas-r1fzlv4e07.jpg' },
+      { id: 46, name: 'COENZIMA Q-10 100MG 30CAPS', price: 70.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://images.tcdn.com.br/img/img_prod/1018743/coq10_coenzima_q_10_100mg_60_capsulas_maxinutri_5163_1_86a28e900c47e1ba046db11d594198fe.jpg' },
+      { id: 47, name: 'COMPLEXO B 120CAPS', price: 50.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://down-br.img.susercontent.com/file/br-11134207-7qukw-ljyjwwrjxdeu8a' },
+      { id: 48, name: 'MAGNESIO DIMALATO 60CAPS', price: 35.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://images.tcdn.com.br/img/img_prod/1018743/magnesio_dimalato_500mg_60_capsulas_maxinutri_2417_1_86a28e900c47e1ba046db11d594198fe.jpg' },
+      { id: 49, name: 'AVEIA SEM GLUTEN', price: 25.00, unit: 'UNIDADE', category: 'Cereais', image: 'https://images.tcdn.com.br/img/img_prod/637387/farinha_de_aveia_sem_gluten_terra_dos_graos_400_gr_45053_1_607171b38072d329e275ed6ae4a25556.jpg' },
+      { id: 50, name: 'FARELO DE AVEIA SEM GLUTEN', price: 26.00, unit: 'UNIDADE', category: 'Cereais', image: 'https://emporiocristal.com.br/wp-content/uploads/2025/05/Farelo-de-Aveia-Sem-Gluten-400g-da-Terra-dos-Graos.webp' },
+      { id: 51, name: 'FARINHA DE AVEIA SEM GLUTEN', price: 23.00, unit: 'UNIDADE', category: 'Cereais', image: 'https://images.tcdn.com.br/img/img_prod/637387/farinha_de_aveia_sem_gluten_terra_dos_graos_400_gr_45053_1_607171b38072d329e275ed6ae4a25556.jpg' },
+      { id: 52, name: 'NOZES QUARTZ PARTIDA', price: 10.00, unit: '100G', category: 'Oleaginosas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/05/NOZES-MARIPOSA-EXTRA-LIGHT-80-20.jpg?w=500&ssl=1' },
+      { id: 53, name: 'OREGANO PERUANO', price: 7.00, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2025/09/OREGANO-PREMIUM.png?resize=768%2C768&ssl=1' },
+      { id: 54, name: 'CEVADA SOLUVEL', price: 30.00, unit: 'PACOTE', category: 'Bebidas', image: 'https://superbom.com.br/wp-content/uploads/2025/09/ROTULO-SOLUVEL-600x600.png' },
+      { id: 55, name: 'GINSENG COREANO', price: 28.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/03/GINSENG-EM-PO.jpg?resize=600%2C600&ssl=1' },
+      { id: 56, name: 'OLEO DE PEIXE OMEGA 3', price: 35.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://images.tcdn.com.br/img/img_prod/1018743/omega_3_oleo_de_peixe_60_capsulas_maxinutri_2557_1_86a28e900c47e1ba046db11d594198fe.jpg' },
+      { id: 57, name: 'PATA DE VACA', price: 28.00, unit: 'UNIDADE', category: 'Superfoods', image: 'https://m.media-amazon.com/images/I/41Ghx0aZ0LL._AC_SY300_SX300_QL70_ML2_.jpg' },
+      { id: 58, name: 'VITAFORTE', price: 20.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-lu9xstum30yc89' },
+      { id: 59, name: 'ENZIFLORA', price: 20.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://www.behealthee.com/wp-content/uploads/2019/09/ENZIFLORA-100-caps-2.png' },
+      { id: 60, name: 'COLAGENO HIDROLISADO', price: 30.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_817579-MLA100070605017_122025-F.webp' },
+      { id: 61, name: 'ÓVULOS DE COPAIBA', price: 24.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://cdn.awsli.com.br/800x800/121/121715/produto/225703195/ov_copaibav2-mhvik8av84.jpg' },
+      { id: 62, name: 'CLORETO COM SUCUPIRA', price: 30.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://cdn.awsli.com.br/800x800/2779/2779116/produto/219453564/cloreto-magnesio-com-sucupira-60-capsulas-lf2fpcewop.jpg' },
+      { id: 63, name: 'ÓLEO DE PEIXE ÔMEGA 3', price: 36.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://images.tcdn.com.br/img/img_prod/1018743/omega_3_oleo_de_peixe_60_capsulas_maxinutri_2557_1_86a28e900c47e1ba046db11d594198fe.jpg' },
+      { id: 64, name: 'MACA PERUANA CAPSULA', price: 30.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://product-data.raiadrogasil.io/images/9986190.webp?width=450&height=450&quality=85&type=resize' },
+      { id: 65, name: 'UXI AMARELO COM UNHA DE GATO CAPSULAS', price: 28.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://cdn.awsli.com.br/800x800/2779/2779116/produto/313063653/ux-p256suw4m4.jpg' },
+      { id: 66, name: 'OLEO DE HORTELÃ', price: 20.00, unit: 'UNIDADE', category: 'Superfoods', image: 'https://cdn.awsli.com.br/600x450/757/757669/produto/166887574/oleo-essencial-de-hortela-pimenta-10ml-4f3o7e1xbx.jpg' },
+      { id: 67, name: 'SUCO DE UVA TINTO INTEGRAL', price: 30.00, unit: 'UNIDADE', category: 'Bebidas', image: 'https://cdn.awsli.com.br/2500x2500/1987/1987194/produto/379021997/f530d666196d8bf5e6a96ab5f30e58f7-x354f4mwo0.jpg' },
+      { id: 68, name: 'COLAGENO TIPO 2', price: 35.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://a-static.mlcdn.com.br/800x800/colageno-tipo-ii-nao-hidrolisado-joelho-40mg-180-caps-katigua-colageno-tipo-2/wgssuplementos/1369-k2/93cea78b29394ecc81419fb0a159f2d3.jpeg' },
+      { id: 69, name: 'OLEO DE MENTA', price: 20.00, unit: 'UNIDADE', category: 'Superfoods', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_994637-MLU77686865840_072024-F.webp' },
+      { id: 70, name: 'CHA VALERIANA RAIZ', price: 300.00, unit: 'UNIDADE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/08/VALERIANA-RASURADA-P-CHA-1.jpg?w=563&ssl=1' },
+      { id: 71, name: 'CHA DENTE DE LEAO', price: 100.00, unit: 'UNIDADE', category: 'Chás', image: 'https://www.bancadoramon.com.br/media/catalog/product/c/h/cha-dente-de-leao.jpg' },
+      { id: 72, name: 'PASTA DE AMENDOIM', price: 30.00, unit: 'UNIDADE', category: 'Oleaginosas', image: 'https://img.irroba.com.br/filters:fill(transparent):quality(80)/shopnova/catalog/produtos-2022/1083/1083.png' },
+      { id: 73, name: 'AÇAFRAO CURCUMA LONGA', price: 30.00, unit: 'UNIDADE', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/11/ACAFRAO-CURCUMA-COMERCIAL-1.jpeg?resize=600%2C600&ssl=1' },
+      { id: 74, name: 'OLEO DE SEMENTE DE ABOBORA', price: 35.00, unit: 'UNIDADE', category: 'Superfoods', image: 'https://cdn.awsli.com.br/800x800/2779/2779116/produto/220765412/oleo-de-semente-de-abobora-60-capsulas-fbyq2wgmm9.jpg' },
+      { id: 75, name: 'PATA DE VACA CAPSULA', price: 28.00, unit: 'UNIDADE', category: 'Suplementos', image: 'https://cdn.awsli.com.br/800x800/2779/2779116/produto/219452897/pata-de-vaca-60-capsulas-nb6a05j8ax.jpg' },
+      { id: 76, name: 'SORA PRONTO E SAUDAVEL FILE 200G', price: 25.00, unit: 'UNIDADE', category: 'Veganos', image: 'https://mercadojotas.com.br/wp-content/uploads/2021/02/Sora-pronto-e-saudavel-file-vegetal-200g.jpg' },
+      { id: 77, name: 'SORA PRONTO E SAUDAVEL PICADINHO AO MOLHO 300G', price: 25.00, unit: 'UNIDADE', category: 'Veganos', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_882111-MLA99819827881_112025-F.webp' },
+      { id: 78, name: 'AVEIA EM FLOCOS GROSSA', price: 2.00, unit: '100G', category: 'Cereais', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/09/AVEIA-EM-FLOCOS-GROSSOS-SEM-GLUTEN-1.jpg?resize=768%2C768&ssl=1' },
+      { id: 79, name: 'AÇUCAR DE COCO', price: 6.00, unit: '100G', category: 'Adoçantes', image: 'https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1440,h=756,fit=crop,f=jpeg/mnlqoEw7XyUG58j5/chatgpt-image-3-de-jul.-de-2025-09_59_54-mv0Jj6KEbwFngX80.png' },
+      { id: 80, name: 'AVEIA EM FLOCOS MEDIA (FINA)', price: 2.00, unit: '100G', category: 'Cereais', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/09/AVEIA-EM-FLOCOS-FINOS-1.jpg?resize=768%2C768&ssl=1' },
+      { id: 81, name: 'AVEIA FARELO', price: 2.00, unit: '100G', category: 'Cereais', image: 'https://salutarnatural.com.br/wp-content/uploads/2019/11/farelo-de-aveia-1.jpg' },
+      { id: 82, name: 'URUCUM (XAROPE)', price: 20.00, unit: 'UNIDADE', category: 'Temperos', image: 'https://d3ugyf2ht6aenh.cloudfront.net/stores/292/252/products/xarope-de-urucum1-07512b3bf9f7591eb.-1024-1024.png' },
+      { id: 83, name: 'HORTELÃ (XAROPE)', price: 20.00, unit: 'UNIDADE', category: 'Temperos', image: 'https://casadaservasnaturais.com/wp-content/uploads/2021/08/519-600x600.jpg' },
+      { id: 84, name: 'KURATOSSE', price: 20.00, unit: 'UNIDADE', category: 'Superfoods', image: 'https://pedidook.s3-sa-east-1.amazonaws.com/359636/produto/foto_36029618.jpeg' },
+      { id: 85, name: 'CASTANHA DE CAJU ESPECIAL', price: 20.00, unit: 'KG', category: 'Oleaginosas', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_862624-MLA99360408254_112025-F.webp' },
+      { id: 86, name: 'CHA MACELA', price: 7.50, unit: 'PACOTE', category: 'Chás', image: 'https://cdn.awsli.com.br/600x450/757/757669/produto/127658799/3e6b1f186f.jpg' },
+      { id: 87, name: 'BANANA PASSA DESIDRATADA 0% ACUCAR', price: 7.00, unit: '100G', category: 'Frutas Secas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/10/a50c26_753907ccc2b04bffa693ae09716d21e4mv2-1.jpg?fit=650%2C488&ssl=1' },
+      { id: 88, name: 'CARVAO VEGETAL ATIVADO', price: 5.00, unit: '100G', category: 'Superfoods', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/06/CARVAO-VEGETAL-ATIVADO-EM-PO.jpg?w=510&ssl=1' },
+      { id: 89, name: 'PROTEINA DE SOJA CLARA GRANULADA', price: 25.00, unit: 'KG', category: 'Superfoods', image: 'https://http2.mlstatic.com/D_NQ_NP_2X_687810-MLB105953929414_022026-F.webp' },
+      { id: 90, name: 'PROTEINA DE SOJA ESCURA GRANULADA', price: 25.00, unit: 'KG', category: 'Superfoods', image: 'https://http2.mlstatic.com/D_NQ_NP_898243-MLB51887296637_102022-F.jpg' },
+      { id: 91, name: 'VALERIANA RAIZ (CHA)', price: 30.00, unit: '100G', category: 'Chás', image: 'https://m.media-amazon.com/images/I/A1elCo-gktL._SL1500_.jpg' },
+      { id: 92, name: 'EXTRATO DE SOJA', price: 4.00, unit: '100G', category: 'Superfoods', image: 'https://images.tcdn.com.br/img/img_prod/1185374/extrato_de_soja_natural_217_4_d0dcefc0bfec46256bd3ff18533d6eb7.jpg' },
+      { id: 93, name: 'SUCUPIRA SEMENTE GRAUDA (CHA)', price: 10.00, unit: 'PACOTE', category: 'Chás', image: 'https://http2.mlstatic.com/D_NQ_NP_903803-MLB85338974204_062025-O.webp' },
+      { id: 94, name: 'ERVA DOCE (CHA)', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/07/ERVA-DOCE-1.webp?w=500&ssl=1' },
+      { id: 95, name: 'UNHA DE GATO (CHA)', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/09/UNHA-DE-GATO-RASURADA-P-CHA.jpg?w=598&ssl=1' },
+      { id: 96, name: 'BICARBONATO DE SODIO', price: 2.00, unit: '100G', category: 'Adoçantes', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/06/a50c26_b591c31f3edc434a9ed30af2fbd96996mv2-1.jpg?w=480&ssl=1' },
+      { id: 97, name: 'FARINHA DE BANANA VERDE', price: 4.00, unit: '100G', category: 'Farinhas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/10/d5dba16b-7149-43b1-afe3-4d1fb16be7bf-depositphotos-bgremover.png?fit=1600%2C1200&ssl=1' },
+      { id: 98, name: 'CHA VERDE ( NACIONAL) BAN-CHA', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/07/ERVA-MATE-VERDE-P-CHA-1.png?fit=1000%2C1000&ssl=1' },
+      { id: 99, name: 'CAVALINHA (CHA)', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://www.bancadoramon.com.br/media/catalog/product/cache/1/thumbnail/1580x/9df78eab33525d08d6e5fb8d27136e95/c/h/cha-de-cavalinha.jpg' },
+      { id: 100, name: 'GERGELIM DESPELICULADO BRANCO', price: 6.00, unit: '100G', category: 'Sementes', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/05/GERGELIM-S-CASCA.jpg?fit=1000%2C1000&ssl=1' },
+      { id: 101, name: 'ALECRIM', price: 5.00, unit: '100G', category: 'Temperos', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2022/08/ALECRIM-DESIDRATADO.jpg?w=500&ssl=1' },
+      { id: 102, name: 'ACUCAR MASCAVO DOCICAN', price: 2.00, unit: '100G', category: 'Adoçantes', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/06/ACUCAR-MASCAVO-2.jpg?w=593&ssl=1' },
+      { id: 103, name: 'ALCACHOFRA (CHA)', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/09/ALCACHOFRA-P-CHA.jpg?w=494&ssl=1' },
+      { id: 104, name: 'FOLHA DE AMORA BRANCA (CHA)', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/08/AMORA-EM-FOLHAS-1.jpg?w=540&ssl=1' },
+      { id: 105, name: 'GINKGO BILOBA FOLHAS (CHA)', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/08/GINKGO-BILOBA-EM-FOLHAS-P-CHA-1.jpeg?fit=1200%2C1600&ssl=1' },
+      { id: 106, name: 'MORINGA FOLHAS (CHA)', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://down-br.img.susercontent.com/file/sg-11134201-7reos-m8jkwsjuwmfrc8' },
+      { id: 107, name: 'ORA PRO NOBIS FOLHA (CHA)', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://cdn.awsli.com.br/2500x2500/2378/2378348/produto/370041786/37b1b28ebce65dd2fb5be71284b8b0b8-c3nxxl1v38.jpg' },
+      { id: 108, name: 'TANCHAGEM FOLHA RASURADA', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/09/TANCHAGEM-P-CHA-1.jpg?fit=682%2C510&ssl=1' },
+      { id: 109, name: 'DOLOMITA', price: 2.00, unit: '100G', category: 'Superfoods', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/06/DOLOMITA-EM-PO.jpg?fit=696%2C632&ssl=1' },
+      { id: 110, name: 'SENE EM FOLHAS (CHA)', price: 5.00, unit: 'PACOTE', category: 'Chás', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/09/SENE-EM-FOLHAS-P-CHA-1.jpg?zoom=2&resize=300%2C300&ssl=1' },
+      { id: 111, name: 'FARINHA DE AÇAI', price: 8.00, unit: '100G', category: 'Farinhas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/07/FARINHA-DE-ACAI.jpg?w=500&ssl=1' },
+      { id: 112, name: 'FARINHA DE BATATA DOCE', price: 4.00, unit: '100G', category: 'Farinhas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/10/FARINHA-DE-BATATA-DOCE.jpg?w=600&ssl=1' },
+      { id: 113, name: 'FARINHA DE BERINJELA', price: 4.00, unit: '100G', category: 'Farinhas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/10/FARINHA-DE-BERINJELA.jpg?w=480&ssl=1' },
+      { id: 114, name: 'AMEIXA SEM CAROÇO', price: 8.00, unit: '100G', category: 'Frutas Secas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/08/AMEIXA-SEM-CAROCO-110-132.jpg?zoom=2&resize=300%2C300&ssl=1' },
+      { id: 115, name: 'UVA PASSA BRANCA', price: 8.00, unit: '100G', category: 'Frutas Secas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/07/UVA-PASSA-BRANCA-1.png?zoom=2&resize=300%2C300&ssl=1' },
+      { id: 116, name: 'GERME DE TRIGO', price: 6.00, unit: '100G', category: 'Superfoods', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/06/GERME-DE-TRIGO-TOSTADO.jpg?w=500&ssl=1' },
+      { id: 117, name: 'SPIRULINA EM PÓ', price: 15.00, unit: '100G', category: 'Superfoods', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/10/SPIRULINA-EM-PO-1.jpg?resize=400%2C400&ssl=1' },
+      { id: 118, name: 'AMÊNDOA CRUA', price: 12.00, unit: '100G', category: 'Oleaginosas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2023/08/AMENDOA-TORRADA-SEM-SAL.png?resize=300%2C300&ssl=1' },
+      { id: 119, name: 'CASTANHA DE BAURU', price: 15.00, unit: '100G', category: 'Oleaginosas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2024/04/CASTANHA-DE-BARU-TORRADA-S-SAL.jpg?resize=600%2C600&ssl=1' },
+      { id: 120, name: 'MIX DE NUTS', price: 14.00, unit: '100G', category: 'Oleaginosas', image: 'https://i0.wp.com/ibericacomercio.com/wp-content/uploads/2021/05/MIX-DE-NUTS-1.jpg?zoom=2&resize=300%2C300&ssl=1' }
+    ];
+
+    const defaultConfig = {
+      store_name: 'Empório Vida Saudável',
+      store_slogan: 'Produtos naturais para uma vida melhor',
+      whatsapp_number: '5598988291751',
+      address: 'Rua Professor Tito Soares S/N, Centro de São Bento MA',
+      phone: '(98) 988291751',
+      background_color: '#f8faf5',
+      surface_color: '#ffffff',
+      text_color: '#2d3a2e',
+      primary_action_color: '#25D366',
+      secondary_action_color: '#4a7c59',
+      font_family: 'Nunito',
+      font_size: 16
+    };
+
+    function renderProducts(config) {
+      const grid = document.getElementById('products-grid');
+      grid.innerHTML = products.map(product => {
+        const svg = categoryIllustrations[product.category] || categoryIllustrations['Temperos'];
+        const imgId = 'img-' + product.id;
+        const svgId = 'svg-' + product.id;
+        const imageHTML = product.image
+          ? '<img id="' + imgId + '" src="' + product.image + '" alt="' + product.name + '" style="width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box;" loading="lazy" onerror="document.getElementById(\'' + imgId + '\').style.display=\'none\';document.getElementById(\'' + svgId + '\').style.display=\'flex\';">'
+          : '';
+        const svgDisplay = product.image ? 'none' : 'flex';
+        return `
+          <div class="rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all hover:-translate-y-1" style="background: ${config.surface_color || defaultConfig.surface_color}">
+            <div class="h-40 flex items-center justify-center overflow-hidden relative" style="background: linear-gradient(135deg, ${config.secondary_action_color || defaultConfig.secondary_action_color}15, ${config.secondary_action_color || defaultConfig.secondary_action_color}30)">
+              ${imageHTML}
+              <div id="${svgId}" style="width:6rem;height:6rem;display:${svgDisplay};align-items:center;justify-content:center;">${svg}</div>
+            </div>
+            <div class="p-5">
+              <span class="text-xs font-semibold uppercase tracking-wider opacity-60">${product.category}</span>
+              <h3 class="font-display font-bold text-lg mt-1 mb-2">${product.name}</h3>
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-2xl font-bold" style="color: ${config.secondary_action_color || defaultConfig.secondary_action_color}">
+                    R$ ${product.price.toFixed(2).replace('.', ',')}
+                  </span>
+                  <span class="text-xs opacity-60 ml-1">/${product.unit}</span>
+                </div>
+                <button onclick="openContactModal('whatsapp', '${product.name}', '${config.whatsapp_number || defaultConfig.whatsapp_number}', 'product')" class="w-10 h-10 rounded-full flex items-center justify-center text-white transition-transform hover:scale-110" style="background: ${config.primary_action_color || defaultConfig.primary_action_color}">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('modal-copy-btn');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="check" class="w-5 h-5"></i><span>Copiado!</span>';
+        lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          lucide.createIcons();
+        }, 2000);
+      });
+    }
+
+    function openContactModal(type, title, content, icon) {
+      if (type === 'whatsapp') {
+        // Clean phone number and open WhatsApp link directly
+        const cleanNumber = content.replace(/\D/g, '');
+        const waLink = `https://wa.me/${cleanNumber}?text=${encodeURIComponent('Olá! Gostaria de mais informações sobre os produtos do Empório Vida Saudável.')}`;
+        window.open(waLink, '_blank');
+        return;
+      }
+
+      const modal = document.getElementById('contact-modal');
+      const iconEl = document.getElementById('modal-icon');
+      const modalTitle = document.getElementById('modal-title');
+      const modalContent = document.getElementById('modal-content');
+      const modalDesc = document.getElementById('modal-description');
+      const copyBtn = document.getElementById('modal-copy-btn');
+      const iconBg = document.getElementById('modal-icon-bg');
+
+      const icons = {
+        'instagram': 'instagram',
+        'phone': 'phone',
+        'address': 'map-pin',
+        'product': 'shopping-cart'
+      };
+
+      iconEl.setAttribute('data-lucide', icons[type] || 'copy');
+       
+      const colors = {
+        'instagram': '#E4405F',
+        'phone': '#4a7c59',
+        'address': '#4a7c59',
+        'product': '#25D366'
+      };
+       
+      const bgColor = colors[type] || '#4a7c59';
+      iconBg.style.background = `${bgColor}20`;
+      iconBg.style.color = bgColor;
+      copyBtn.style.background = bgColor;
+
+      modalTitle.textContent = title;
+      modalContent.textContent = content;
+       
+      if (type === 'product') {
+        modalDesc.textContent = 'Copie para enviar mensagem no WhatsApp';
+        copyBtn.textContent = 'Copiar Mensagem';
+      } else {
+        modalDesc.textContent = 'Clique para copiar';
+        copyBtn.innerHTML = '<i data-lucide="copy" class="w-5 h-5"></i><span>Copiar</span>';
+      }
+
+      copyBtn.onclick = () => copyToClipboard(content);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeContactModal() {
+      const modal = document.getElementById('contact-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openQRModal(type, whatsappNumber) {
+      const cleanNumber = whatsappNumber.replace(/\D/g, '');
+      const waLink = `https://wa.me/${cleanNumber}?text=${encodeURIComponent('Olá! Gostaria de mais informações sobre os produtos do Empório Vida Saudável.')}`;
+       
+      const directLink = document.getElementById('qr-direct-link');
+      if (directLink) directLink.href = waLink;
+
+      const qrContainer = document.getElementById('qr-container');
+      qrContainer.innerHTML = '';
+       
+      new QRCode(qrContainer, {
+        text: waLink,
+        width: 250,
+        height: 250,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+       
+      const qrModal = document.getElementById('qr-modal');
+      qrModal.classList.remove('hidden');
+      qrModal.classList.add('flex');
+    }
+
+    function closeQRModal() {
+      const qrModal = document.getElementById('qr-modal');
+      qrModal.classList.add('hidden');
+      qrModal.classList.remove('flex');
+    }
+
+    document.getElementById('contact-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'contact-modal') {
+        closeContactModal();
+      }
+    });
+
+    document.getElementById('qr-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'qr-modal') {
+        closeQRModal();
+      }
+    });
+
+    // Initial render
+    renderProducts(defaultConfig);
+    lucide.createIcons();
+  </script>
+ </body>
+</html>
